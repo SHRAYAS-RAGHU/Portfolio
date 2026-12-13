@@ -1,11 +1,3 @@
-/**
- * pages/system-design-page/system-design-page.component.ts
- *
- * Showcases system design THINKING without exposing proprietary architecture.
- * No diagrams are shown (they are internal to the employer). Each entry
- * presents: context & constraints, then the key design decisions with reasoning.
- */
-
 import { Component, inject, OnInit, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { DataService } from '../../services/data.service';
@@ -32,7 +24,7 @@ import { SystemDesign } from '../../models/portfolio.models';
 
         <!-- Confidentiality note -->
         <div appScrollReveal [delay]="100" class="note-banner mt-8">
-          <span class="note-icon">&#128274;</span>
+
           <p class="text-slate-400 font-body text-sm leading-relaxed">
             These systems were built for a financial institution, so architecture diagrams and
             internal details are intentionally omitted. I'm happy to walk through the designs in an interview.
@@ -55,7 +47,7 @@ import { SystemDesign } from '../../models/portfolio.models';
 
       <div class="space-y-10">
         <div *ngFor="let design of designs(); let i = index" appScrollReveal [delay]="i * 80">
-          <div class="design-card glass-card p-5 sm:p-8">
+          <div class="design-card" [id]="design.id">
 
             <!-- Header -->
             <div class="flex items-center gap-3 mb-3">
@@ -76,17 +68,43 @@ import { SystemDesign } from '../../models/portfolio.models';
               <span *ngFor="let tag of design.tags" class="tag-chip text-[11px]">{{ tag }}</span>
             </div>
 
-            <!-- Decisions -->
-            <p class="section-label text-[11px] mb-4">Key Decisions</p>
-            <div class="grid lg:grid-cols-2 gap-4">
-              <div *ngFor="let decision of design.decisions; let j = index" class="decision-card">
-                <div class="flex items-start gap-3">
-                  <span class="decision-number">{{ j + 1 }}</span>
-                  <div>
-                    <h4 class="font-display text-base text-white mb-2">{{ decision.question }}</h4>
-                    <p class="text-slate-400 font-body text-sm leading-relaxed">{{ decision.answer }}</p>
+            <div class="layout">
+              <aside>
+                <p class="section-label">Design choices</p>
+                @if (comparisons[design.id]; as comparison) {
+                  <div class="comparison">
+                    <span>{{ comparison[0].label }}</span>
+                    <span>{{ comparison[1].label }}</span>
                   </div>
+                  <input type="range" min="0" max="1" step="1" value="1"
+                    aria-label="Compare earlier and revised approach" #slider
+                    (input)="choice[design.id] = slider.valueAsNumber">
+                  <div class="flow" aria-live="polite">
+                    @for (node of comparison[choice[design.id] ?? 1].steps; track node) {
+                      <span>{{ node }}</span>
+                    }
+                  </div>
+                }
+                <div class="topics">
+                  @for (decision of design.decisions; track decision.question; let j = $index) {
+                    <button [attr.aria-pressed]="(selected[design.id] ?? 0) === j"
+                      (click)="selected[design.id] = j">{{ topics[design.id]?.[j] || decision.question }}</button>
+                  }
                 </div>
+              </aside>
+              <div>
+                <p class="section-label mb-3">Key Decisions</p>
+                @for (decision of design.decisions; track decision.question; let j = $index) {
+                  <article>
+                    <h3>
+                      <button [attr.aria-expanded]="(selected[design.id] ?? 0) === j"
+                        (click)="selected[design.id] = j">{{ decision.question }}</button>
+                    </h3>
+                    @if ((selected[design.id] ?? 0) === j) {
+                      <p class="text-slate-400 mt-3" aria-live="polite">{{ decision.answer }}</p>
+                    }
+                  </article>
+                }
               </div>
             </div>
           </div>
@@ -95,76 +113,49 @@ import { SystemDesign } from '../../models/portfolio.models';
     </div>
   `,
   styles: [`
-    .page-header-gradient {
-      background: radial-gradient(ellipse 80% 60% at 50% -10%, rgba(16, 185, 129, 0.12), transparent);
-    }
-
-    .note-banner {
-      display: flex;
-      align-items: flex-start;
-      gap: 12px;
-      max-width: 720px;
-      padding: 14px 18px;
-      background: rgba(59, 130, 246, 0.06);
-      border: 1px solid rgba(59, 130, 246, 0.2);
-      border-radius: 12px;
-    }
-    .note-icon { font-size: 1.1rem; line-height: 1.4; }
-
-    .design-card { transition: border-color 0.2s ease, box-shadow 0.2s ease; }
-
-    .design-index {
-      font-family: 'JetBrains Mono', monospace;
-      font-size: 0.8rem;
-      color: #60a5fa;
-      background: rgba(59, 130, 246, 0.12);
-      border: 1px solid rgba(59, 130, 246, 0.25);
-      padding: 4px 10px;
-      border-radius: 8px;
-    }
-
-    .context-label {
-      font-family: 'JetBrains Mono', monospace;
-      font-size: 0.65rem;
-      font-weight: 600;
-      text-transform: uppercase;
-      letter-spacing: 0.1em;
-      padding: 2px 8px;
-      border-radius: 4px;
-      background: rgba(34, 211, 238, 0.12);
-      color: #22d3ee;
-    }
-
-    .decision-card {
-      padding: 18px;
-      background: rgba(10, 22, 40, 0.6);
-      border: 1px solid rgba(59, 130, 246, 0.1);
-      border-radius: 12px;
-      transition: border-color 0.2s ease, transform 0.2s ease;
-    }
-    .decision-card:hover {
-      border-color: rgba(59, 130, 246, 0.3);
-      transform: translateY(-2px);
-    }
-
-    .decision-number {
-      flex-shrink: 0;
-      width: 24px; height: 24px;
-      background: rgba(59, 130, 246, 0.15);
-      color: #60a5fa;
-      border-radius: 50%;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-family: 'JetBrains Mono', monospace;
-      font-size: 0.7rem;
-      font-weight: 600;
-    }
+    .note-banner { border-left:2px solid var(--accent); padding-left:18px; max-width:75ch; }
+    .design-card { padding:36px 0; border-top:1px solid var(--rule); }
+    .design-index,.context-label { color:var(--accent); }
+    .layout { display:grid; grid-template-columns:2fr 3fr; gap:36px; }
+    aside { position:sticky; top:95px; align-self:start; padding:20px; background:var(--surface); }
+    .comparison { display:flex; justify-content:space-between; gap:10px; font-size:14px; margin-top:16px; }
+    input { width:100%; accent-color:var(--accent); cursor:pointer; }
+    .flow { display:flex; flex-wrap:wrap; align-items:center; gap:8px; margin-top:12px; color:var(--accent); }
+    .flow span + span::before { content:'→'; margin-right:8px; }
+    .topics { margin:24px 0 0 6px; border-left:1px solid var(--rule); }
+    .topics button { display:block; padding:6px 0; text-align:left; }
+    .topics button::before { content:''; display:inline-block; margin:0 14px 0 -5px; width:9px; height:9px; border-radius:50%; background:currentColor; }
+    button[aria-pressed=true],button[aria-expanded=true] { color:var(--accent); }
+    article { padding:18px 0; border-top:1px solid var(--rule); }
+    h3 button { font-size:22px; text-align:left; }
+    @media(max-width:780px) { .layout { grid-template-columns:1fr; } aside { position:static; } }
   `]
 })
 export class SystemDesignPageComponent implements OnInit {
   private dataService = inject(DataService);
   designs = signal<SystemDesign[]>([]);
+
+  selected: Partial<Record<string, number>> = {};
+  choice: Partial<Record<string, number>> = {};
+  topics: Partial<Record<string, string[]>> = {
+    sd_001: ['Kafka → SFMC', 'FusionDB', 'Async MDC Executor'],
+    sd_002: ['Netflix Eureka', 'APIM routing'],
+    sd_003: ['Worker pool', 'Caching']
+  };
+  comparisons: Partial<Record<string, {label:string; steps:string[]}[]>> = {
+    sd_001: [
+      { label: 'Earlier', steps: ['Email request', 'Cheetah'] },
+      { label: 'Revised', steps: ['Email event', 'Kafka', 'SFMC'] }
+    ],
+    sd_002: [
+      { label: 'Earlier', steps: ['APIM', 'Manual routing table', 'Service'] },
+      { label: 'Revised', steps: ['APIM', 'Eureka lookup', 'Service'] }
+    ],
+    sd_003: [
+      { label: '~6 min', steps: ['Sequential requests', 'Dashboard'] },
+      { label: 'Under 750 ms', steps: ['Concurrent requests', 'Worker pool', 'Dashboard'] }
+    ]
+  };
 
   ngOnInit() {
     this.dataService.getData().subscribe(data => this.designs.set(data.systemDesigns));

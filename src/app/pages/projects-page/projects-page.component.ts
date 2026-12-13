@@ -81,8 +81,7 @@ import { Project } from '../../models/portfolio.models';
     <!-- ── PROJECT CARD TEMPLATE ─────────────────────────────────── -->
     <ng-template #projectCard let-project let-big="big">
       <div
-        class="project-card glass-card h-full flex flex-col cursor-pointer"
-        (click)="toggleExpand(project.id)">
+        [id]="project.id" class="project-card glass-card h-full flex flex-col">
 
         <!-- Card top -->
         <div class="p-6 flex-1">
@@ -91,17 +90,24 @@ import { Project } from '../../models/portfolio.models';
             <div>
               <span class="text-xs font-mono text-slate-500 mb-1 block">{{ project.year }}</span>
               <h3 class="font-display text-xl text-white group-hover:text-blue-400 transition-colors">
-                {{ project.title }}
+                <button class="text-left" [attr.aria-expanded]="isExpanded(project.id)"
+                  (click)="toggleExpand(project.id)">{{ project.title }}</button>
               </h3>
             </div>
             <svg
-              class="w-5 h-5 text-slate-500 flex-shrink-0 mt-1 transition-transform duration-300"
+              class="w-5 h-5 text-slate-500 flex-shrink-0 mt-1 transition-transform duration-300 cursor-pointer" (click)="toggleExpand(project.id)"
               [class.rotate-180]="isExpanded(project.id)"
               fill="none" viewBox="0 0 24 24" stroke="currentColor">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/>
             </svg>
           </div>
 
+              <div class="narrative-block">
+                <span class="narrative-label outcome">Outcome</span>
+                <p class="text-slate-400 font-body text-sm leading-relaxed mt-1">
+                  {{ project.outcome }}
+                </p>
+              </div>
           <!-- Problem -->
           <div class="narrative-block mb-3">
             <span class="narrative-label problem">Problem</span>
@@ -110,7 +116,9 @@ import { Project } from '../../models/portfolio.models';
             </p>
           </div>
 
-          <!-- Expandable: Approach + Outcome -->
+          <button class="text-blue-400 text-sm" [attr.aria-expanded]="isExpanded(project.id)" (click)="toggleExpand(project.id)">
+            {{ isExpanded(project.id) ? 'Hide approach −' : 'View approach +' }}
+          </button>
           @if (isExpanded(project.id)) {
             <div class="expand-content">
               <div class="narrative-block mb-3">
@@ -119,12 +127,7 @@ import { Project } from '../../models/portfolio.models';
                   {{ project.approach }}
                 </p>
               </div>
-              <div class="narrative-block">
-                <span class="narrative-label outcome">Outcome</span>
-                <p class="text-slate-400 font-body text-sm leading-relaxed mt-1">
-                  {{ project.outcome }}
-                </p>
-              </div>
+
             </div>
           }
         </div>
@@ -161,38 +164,10 @@ import { Project } from '../../models/portfolio.models';
     </ng-template>
   `,
   styles: [`
-    .page-header-gradient {
-      background: radial-gradient(ellipse 80% 60% at 50% -10%, rgba(6, 182, 212, 0.15), transparent);
-    }
-
-    .project-card {
-      transition: border-color 0.2s ease, box-shadow 0.2s ease;
-    }
-    .project-card:hover {
-      border-color: rgba(59, 130, 246, 0.35);
-    }
-
-    /* Narrative label styles */
-    .narrative-label {
-      font-family: 'JetBrains Mono', monospace;
-      font-size: 0.65rem;
-      font-weight: 600;
-      text-transform: uppercase;
-      letter-spacing: 0.1em;
-      padding: 2px 8px;
-      border-radius: 4px;
-    }
-    .narrative-label.problem  { background: rgba(239,68,68,0.15); color: #f87171; }
-    .narrative-label.approach { background: rgba(59,130,246,0.15); color: #60a5fa; }
-    .narrative-label.outcome  { background: rgba(34,211,238,0.15); color: #22d3ee; }
-
-    .expand-content {
-      animation: expandIn 0.3s ease forwards;
-    }
-    @keyframes expandIn {
-      from { opacity: 0; transform: translateY(-6px); }
-      to   { opacity: 1; transform: translateY(0); }
-    }
+    .narrative-block { margin:16px 0; }
+    .narrative-label { font-size:14px; font-weight:600; }
+    .outcome,.outcome + p { color:var(--accent); }
+    .project-card:hover { border-color:var(--accent); }
   `]
 })
 export class ProjectsPageComponent implements OnInit {

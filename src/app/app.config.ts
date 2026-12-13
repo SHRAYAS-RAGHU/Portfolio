@@ -14,7 +14,11 @@ export const appConfig: ApplicationConfig = {
     // Router with view transitions for smooth page changes
     provideRouter(
       routes,
-      withViewTransitions(),
+      withViewTransitions({
+        onViewTransitionCreated: ({ transition }) => {
+          if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) transition.skipTransition();
+        }
+      }),
       // Every navigation starts at the top of the new page (was keeping old scroll position)
       withInMemoryScrolling({ scrollPositionRestoration: 'top', anchorScrolling: 'enabled' })
     ),

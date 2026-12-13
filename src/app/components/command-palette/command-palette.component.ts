@@ -95,20 +95,8 @@ import { CommandResult } from '../../models/portfolio.models';
     </div>
   `,
   styles: [`
-    .cmd-modal {
-      animation: slideDown 0.2s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
-    }
-    @keyframes slideDown {
-      from { opacity: 0; transform: translateY(-16px) scale(0.97); }
-      to   { opacity: 1; transform: translateY(0) scale(1); }
-    }
-    .result-item:hover { background: rgba(59,130,246,0.06); }
-    .result-active {
-      background: rgba(59,130,246,0.1) !important;
-      border-left: 2px solid #3b82f6;
-    }
-    .max-h-96::-webkit-scrollbar { width: 4px; }
-    .max-h-96::-webkit-scrollbar-thumb { background: #1e40af; border-radius: 2px; }
+    .result-item:hover,.result-active { background:var(--rule); }
+    .result-active { border-left:2px solid var(--accent); }
   `]
 })
 export class CommandPaletteComponent implements OnInit, AfterViewInit, OnDestroy {
@@ -170,7 +158,8 @@ export class CommandPaletteComponent implements OnInit, AfterViewInit, OnDestroy
   }
 
   navigateTo(result: CommandResult) {
-    this.router.navigate([result.route]);
+    const fragment = result.type === 'navigation' ? undefined : result.id;
+    this.router.navigate([result.route], { fragment });
     this.close.emit();
   }
 

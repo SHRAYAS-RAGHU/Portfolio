@@ -1,0 +1,166 @@
+@if (portfolio | async; as data) {
+  <main class="section-container">
+    <header>
+      <div>
+        <p class="availability">{{ data.personal.openTo }}</p>
+        <h1>{{ data.personal.name }}</h1>
+        <p class="role">{{ data.personal.title }}</p>
+        <p>{{ data.personal.tagline }}</p>
+        <div class="actions">
+          <a class="btn-primary" routerLink="/projects">View Projects ↗</a>
+          <a routerLink="/experience">Browse Experience</a>
+          <a [href]="data.personal.github" target="_blank">GitHub ↗</a>
+        </div>
+      </div>
+      <figure>
+        <img [src]="data.personal.photo" [alt]="data.personal.name" fetchpriority="high">
+        <figcaption>{{ data.personal.location }}</figcaption>
+      </figure>
+    </header>
+    <div class="facts">
+      @for (stat of data.stats; track stat.label) {
+        <div><strong>{{ stat.value }}</strong>{{ stat.label }}</div>
+      }
+    </div>
+    <details class="brief">
+      <summary>Recruiter overview</summary>
+      <p>{{ data.personal.about }}</p>
+      <div class="actions">
+        <a [href]="data.personal.resumeUrl">Resume ↗</a>
+        <a [href]="data.personal.linkedin">LinkedIn ↗</a>
+        <a routerLink="/research">Research →</a>
+      </div>
+    </details>
+    @for (project of data.projects; track project.id) {
+      @if (project.id === 'proj_001') {
+        <section>
+          <div>
+            <p class="section-label">Featured engineering work · Citi POC</p>
+            <h2>{{ project.title }}</h2>
+            <strong class="metric">~6 min → &lt;750 ms</strong>
+            <p>{{ project.outcome }}</p>
+            <details><summary>How it works</summary><p>{{ project.approach }}</p></details>
+          </div>
+          <div class="demo">
+            <div class="controls">
+              <button [attr.aria-pressed]="!parallel()" (click)="replay(false)">Sequential</button>
+              <button [attr.aria-pressed]="parallel()" (click)="replay(true)">Parallel</button>
+              <button (click)="replay(parallel())">Replay ↻</button>
+            </div>
+            @for (iteration of [run()]; track iteration) {
+              <div class="chart" [class.parallel]="parallel()" aria-live="polite">
+                @for (source of ['Snyk','Blackduck','Checkmarx']; track source; let i = $index) {
+                  <div class="lane"><span>{{ source }}</span><div><i [style.--index]="i"></i></div></div>
+                }
+                <small>{{ parallel() ? 'Concurrent fetches' : 'One fetch at a time' }} · Illustrative timing</small>
+              </div>
+            }
+            <a routerLink="/system-design" fragment="sd_003">Explore the worker pool →</a>
+          </div>
+        </section>
+      }
+    }
+    <section>
+      <div><p class="section-label">System Design</p><h2>Engineering decisions</h2><a routerLink="/system-design">All system designs →</a></div>
+      <div>
+        @for (design of data.systemDesigns; track design.id) {
+          <a class="row" routerLink="/system-design" [fragment]="design.id">{{ design.decisions[0].question }} ↗</a>
+        }
+      </div>
+    </section>
+    @for (incident of data.productionIncidents; track incident.id) {
+      @if (incident.id === 'inc_001') {
+        <section>
+          <div>
+            <p class="section-label">Production incident · {{ incident.year }}</p>
+            <h2>{{ incident.title }}</h2>
+            <strong class="metric">99.82%</strong>
+            <p>2xx success rate after recovery</p>
+          </div>
+          <div>
+            <div class="controls">
+              @for (label of stages; track label; let i = $index) {
+                <button [attr.aria-pressed]="stage() === i" (click)="stage.set(i)">{{ label }}</button>
+              }
+            </div>
+            <p aria-live="polite">{{ [incident.title, incident.diagnosis, incident.fix, incident.impact][stage()] }}</p>
+            <button class="next" (click)="stage.set((stage()+1) % stages.length)">
+              {{ stage() === 3 ? 'Replay ↻' : stages[stage()+1] + ' →' }}
+            </button>
+          </div>
+        </section>
+      }
+    }
+    <section id="journey">
+      <div><p class="section-label">Journey</p><h2>Career Timeline</h2><a routerLink="/timeline">Full timeline →</a></div>
+      <div>
+        @for (item of data.timeline.slice(0,3); track item.title) {
+          <details><summary>{{ item.year }} · {{ item.title }}</summary><p>{{ item.description }}</p></details>
+        }
+        <a class="row" routerLink="/experience">Browse Experience →</a>
+      </div>
+    </section>
+    <section>
+      <div><p class="section-label">Research &amp; Experiments</p><h2>Research Work</h2><a routerLink="/research">All research →</a></div>
+      <div>
+        @for (item of data.research.slice(0,2); track item.id) {
+          <h3>{{ item.title }}</h3>
+          @if (item.link) { <a [href]="item.link" target="_blank">Read the paper ↗</a> }
+          @else { <a routerLink="/research" [fragment]="item.id">Explore experiment →</a> }
+        }
+      </div>
+    </section>
+    <section id="achievements">
+      <div><p class="section-label">Impact</p><h2>Major Achievements</h2><p>Recognition, hackathons, research and leadership</p></div>
+      <div>
+        @for (award of data.achievements; track award.id) {
+          <details [open]="$first">
+            <summary>{{ award.highlight }} · {{ award.title }}</summary>
+            <small>{{ award.category }} · {{ award.year }}</small>
+            <p>{{ award.description }}</p>
+            @if (award.link) { <a [href]="award.link" target="_blank">Read ↗</a> }
+          </details>
+        }
+      </div>
+    </section>
+    <section id="skills">
+      <div><p class="section-label">Expertise</p><h2>Domain Knowledge</h2><p>Across full-stack engineering, AI research, and infrastructure</p></div>
+      <div>
+        @for (skill of data.skills; track skill.domain) {
+          <details><summary>{{ skill.domain }}</summary><p>{{ skill.items.join(' · ') }}</p></details>
+        }
+      </div>
+    </section>
+    <section id="about">
+      <div><p class="section-label">About Me</p><h2>Engineer by craft,<br><em>Researcher by curiosity.</em></h2></div>
+      <p>{{ data.personal.about }}</p>
+    </section>
+    <section id="education">
+      <div>
+        <p class="section-label">Education</p><h2>Where I studied</h2>
+        @for (entry of data.education; track entry.id) {
+          <h3>{{ entry.institution }}</h3>
+          <p>{{ entry.degree }} · {{ entry.period }}</p>
+          <small>{{ entry.score }} {{ entry.note }}</small>
+        }
+      </div>
+      <div>
+        <p class="section-label">Continuous Learning</p><h2>Professional development</h2>
+        @for (course of data.certifications; track course.id) {
+          <details><summary>{{ course.title }}</summary><p>{{ course.provider }} · {{ course.topic }}</p></details>
+        }
+      </div>
+    </section>
+    <section>
+      <div><p class="section-label">Let's build something</p><h2>Open to new challenges.</h2></div>
+      <div>
+        <p>Whether it's a complex distributed system, an RL research problem, or a team that needs technical leadership — let's talk.</p>
+        <div class="actions">
+          <a class="btn-primary" [href]="'mailto:' + data.personal.email">Get in touch</a>
+          <button aria-live="polite" (click)="copyEmail(data.personal.email)">{{ copyStatus() }}</button>
+          <a [href]="data.personal.linkedin" target="_blank">LinkedIn ↗</a>
+        </div>
+      </div>
+    </section>
+  </main>
+}

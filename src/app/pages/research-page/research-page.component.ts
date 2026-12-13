@@ -40,9 +40,9 @@ import { Research } from '../../models/portfolio.models';
         </div>
       }
 
-      <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+      <div class="max-w-4xl">
         @for (item of research(); track item.id; let i = $index) {
-          <div appScrollReveal [delay]="i * 80">
+          <div [id]="item.id">
             <div class="research-card glass-card p-6 h-full flex flex-col group">
 
               <!-- Type badge + year -->
@@ -54,11 +54,11 @@ import { Research } from '../../models/portfolio.models';
                 <span class="text-xs font-mono text-slate-600">{{ item.year }}</span>
               </div>
 
-              <h3 class="font-display text-lg text-white mb-3 group-hover:text-blue-400 transition-colors flex-1">
+              <h3 class="font-display text-2xl text-white mb-3 group-hover:text-blue-400 transition-colors flex-1">
                 {{ item.title }}
               </h3>
 
-              <p class="text-slate-400 font-body text-sm leading-relaxed mb-4">
+              <p class="text-slate-400 font-body text-base leading-relaxed mb-4">
                 {{ item.summary }}
               </p>
 
@@ -73,7 +73,7 @@ import { Research } from '../../models/portfolio.models';
               @if (item.link) {
                 <a [href]="item.link" target="_blank"
                   class="text-xs font-mono text-blue-400 hover:text-blue-300 flex items-center gap-1 transition-colors mt-auto">
-                  Read more ↗
+                  {{ item.type === 'paper' ? 'Read the paper ↗' : 'Read more ↗' }}
                 </a>
               } @else {
                 <span class="text-xs font-mono text-slate-600 mt-auto">// internal research</span>
@@ -85,11 +85,8 @@ import { Research } from '../../models/portfolio.models';
     </div>
   `,
   styles: [`
-    .page-header-gradient {
-      background: radial-gradient(ellipse 80% 60% at 50% -10%, rgba(139, 92, 246, 0.15), transparent);
-    }
-    .research-card { transition: border-color 0.2s ease; }
-    .research-card:hover { border-color: rgba(139, 92, 246, 0.3); }
+    .research-card { background:none; border:0; border-top:1px solid var(--rule); border-radius:0; padding:32px 0; }
+    .research-card a { font:600 16px 'Instrument Sans',sans-serif; }
   `]
 })
 export class ResearchPageComponent implements OnInit {

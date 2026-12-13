@@ -134,7 +134,19 @@ export interface Certification {
 
 // ─── ROOT DATA SHAPE ──────────────────────────────────────────────────────
 // This matches the top-level structure of data.json
+export interface ProductionIncident {
+  id: string;
+  title: string;
+  diagnosis: string;
+  fix: string;
+  impact: string;
+  tools: string[];
+  year: number;
+  severity: string;
+}
+
 export interface PortfolioData {
+  productionIncidents: ProductionIncident[];
   personal: PersonalInfo;
   stats: Stat[];
   skills: SkillDomain[];

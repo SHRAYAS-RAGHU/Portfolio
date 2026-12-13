@@ -126,7 +126,7 @@ import { Experience } from '../../models/portfolio.models';
               </div>
 
               <div class="flex flex-wrap gap-2">
-                @for (tag of allTags(); track tag) {
+                @for (tag of (advanced() ? allTags() : primaryTags); track tag) {
                   <button
                     class="tag-chip text-[11px] py-1 px-2.5"
                     [class.active]="filterService.isTagSelected(tag)"
@@ -134,6 +134,9 @@ import { Experience } from '../../models/portfolio.models';
                     {{ tag }}
                   </button>
                 }
+                <button class="text-sm text-blue-400" [attr.aria-expanded]="advanced()" (click)="advanced.set(!advanced())">
+                  {{ advanced() ? 'Fewer filters' : 'All filters' }}
+                </button>
               </div>
             </div>
 
@@ -197,7 +200,7 @@ import { Experience } from '../../models/portfolio.models';
           <div class="space-y-4">
             @for (exp of filterService.filteredExperiences(); track exp.id; let i = $index) {
               <div
-                class="experience-card glass-card p-4 sm:p-6 cursor-default group"
+                [id]="exp.id" class="experience-card glass-card p-4 sm:p-6 cursor-default group"
                 [style.animation-delay]="(i * 40) + 'ms'">
 
                 <!-- Card header -->
@@ -211,8 +214,8 @@ import { Experience } from '../../models/portfolio.models';
                       </span>
                       <span class="text-xs font-mono text-slate-600">{{ exp.year }}</span>
                       @if (exp.featured) {
-                        <span class="text-xs font-mono text-yellow-500/80 flex items-center gap-1">
-                          ⭐ Featured
+                        <span class="text-xs font-mono text-blue-400 flex items-center gap-1">
+                          Featured
                         </span>
                       }
                     </div>
@@ -223,7 +226,7 @@ import { Experience } from '../../models/portfolio.models';
                   </div>
 
                   <!-- Impact stat pill -->
-                  <div class="sm:flex-shrink-0 sm:text-right">
+                  <div class="sm:max-w-[40%] sm:text-right">
                     <div class="impact-pill">
                       {{ exp.impact }}
                     </div>
@@ -254,56 +257,19 @@ import { Experience } from '../../models/portfolio.models';
     </div>
   `,
   styles: [`
-    .page-header {
-      background: radial-gradient(ellipse 80% 60% at 50% -10%, rgba(29, 78, 216, 0.2), transparent);
-    }
-
-    /* Mode toggle buttons */
-    .mode-active  { background: rgba(59,130,246,0.2); color: #60a5fa; }
-    .mode-inactive { background: transparent; color: #475569; }
-    .mode-inactive:hover { background: rgba(255,255,255,0.03); color: #94a3b8; }
-
-    /* Experience card entrance */
-    .experience-card {
-      animation: slideIn 0.4s ease both;
-    }
-    @keyframes slideIn {
-      from { opacity: 0; transform: translateX(-12px); }
-      to   { opacity: 1; transform: translateX(0); }
-    }
-
-    @media (max-width: 639px) {
-      .impact-pill { white-space: normal; display: inline-block; line-height: 1.4; }
-    }
-    /* Impact stat pill */
-    .impact-pill {
-      font-family: 'JetBrains Mono', monospace;
-      font-size: 0.7rem;
-      padding: 4px 10px;
-      background: rgba(34, 211, 238, 0.08);
-      border: 1px solid rgba(34, 211, 238, 0.2);
-      color: #22d3ee;
-      border-radius: 20px;
-      white-space: nowrap;
-    }
-
-    /* Sticky filter panel height management */
-    /* Inner scrolling only when the panel is sticky (desktop); on mobile it flows with the page */
-    @media (min-width: 1024px) {
-      .filter-panel {
-        max-height: calc(100vh - 120px);
-        overflow-y: auto;
-        overscroll-behavior: contain;
-      }
-    }
-    .filter-panel::-webkit-scrollbar { width: 3px; }
-    .filter-panel::-webkit-scrollbar-thumb { background: #1e40af; }
+    .mode-active { background:var(--rule); color:var(--accent); }
+    .mode-inactive { color:var(--secondary); }
+    .impact-pill { color:var(--accent); font-size:15px; font-weight:600; }
+    .experience-card { background:none; border:0; border-top:1px solid var(--rule); border-radius:0; }
+    @media(min-width:1024px) { .filter-panel { max-height:calc(100vh - 120px); overflow-y:auto; } }
   `]
 })
 export class ExperiencePageComponent implements OnInit {
   filterService = inject(FilterService);
   private dataService = inject(DataService);
 
+  advanced = signal(false);
+  primaryTags = ['Java', 'Spring Boot', 'System Design', 'Kafka', 'AWS', 'AI/ML', 'Performance'];
   allTags = signal<string[]>([]);
   filtersOpen = signal(false);   // mobile filter panel visibility
 

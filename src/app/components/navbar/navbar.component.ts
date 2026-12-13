@@ -24,19 +24,7 @@ import { DataService } from '../../services/data.service';
       <div class="section-container">
         <div class="flex items-center justify-between h-[72px]">
 
-          <!-- LOGO -->
-          <a routerLink="/" class="flex items-center gap-3 group flex-shrink-0 mr-4" (click)="closeMobileMenu()">
-            <div class="logo-mark">
-              <span class="text-blue-400 font-display font-bold text-xl">&lt;/&gt;</span>
-            </div>
-            <span class="hidden sm:block whitespace-nowrap font-display font-bold text-lg text-white group-hover:text-blue-400 transition-colors duration-200">
-              {{ personal()?.name || 'YOUR NAME' }}
-            </span>
-            <span class="hidden xl:flex whitespace-nowrap items-center gap-1.5 text-xs font-mono text-cyan-400 bg-cyan-400/10 border border-cyan-400/20 px-2 py-1 rounded-full">
-              <span class="glow-dot" style="width:6px;height:6px;"></span>
-              Available
-            </span>
-          </a>
+          <a routerLink="/" aria-label="Shrayas Raghunathan home" class="monogram" (click)="closeMobileMenu()">SR</a>
 
           <!-- DESKTOP NAV -->
           <div class="hidden lg:flex items-center gap-1">
@@ -52,28 +40,17 @@ import { DataService } from '../../services/data.service';
           </div>
 
           <!-- ACTIONS -->
-          <div class="flex items-center gap-2">
+          <div class="flex items-center sm:gap-2">
 
-            <!-- Search icon: phones & tablets (the Cmd+K pill is desktop-only) -->
+
             <button
-              class="xl:hidden p-2 rounded-lg text-slate-400 hover:text-white hover:bg-white/5 transition-all duration-200"
-              aria-label="Search"
+              class="p-2 rounded-lg text-slate-400 hover:text-white hover:bg-white/5 transition-all duration-200"
+              aria-label="Search" title="Search (⌘K / Ctrl K)"
               (click)="openCommandPalette.emit(); closeMobileMenu()">
               <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                   d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
               </svg>
-            </button>
-
-            <!-- Command palette trigger -->
-            <button
-              class="hidden xl:flex whitespace-nowrap items-center gap-2 px-3 py-1.5 rounded-lg bg-white/5 border border-white/10 text-slate-400 text-xs font-mono hover:bg-blue-500/10 hover:border-blue-500/30 hover:text-blue-400 transition-all duration-200"
-              (click)="openCommandPalette.emit()">
-              <span>Search</span>
-              <kbd class="flex items-center gap-0.5 opacity-70">
-                <span class="text-[10px]">&#8984;</span>
-                <span>K</span>
-              </kbd>
             </button>
 
             <!-- Theme toggle -->
@@ -94,7 +71,7 @@ import { DataService } from '../../services/data.service';
             <!-- Download Resume -->
             <a
               [href]="personal()?.resumeUrl || 'assets/resume.pdf'"
-              class="!hidden sm:!inline-flex btn-primary text-sm py-2 px-4">
+              class="btn-primary text-sm py-2 px-4">
               <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                   d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
@@ -104,7 +81,7 @@ import { DataService } from '../../services/data.service';
 
             <!-- Mobile hamburger -->
             <button
-              class="lg:hidden p-2 text-slate-400 hover:text-white"
+              aria-label="Navigation menu" [attr.aria-expanded]="mobileMenuOpen()" class="lg:hidden p-2 text-slate-400 hover:text-white"
               (click)="toggleMobileMenu()">
               <svg *ngIf="mobileMenuOpen()" class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
@@ -140,60 +117,11 @@ import { DataService } from '../../services/data.service';
     </nav>
   `,
   styles: [`
-    nav { background: transparent; }
-
-    .navbar-glass {
-      background: rgba(2, 8, 23, 0.85);
-      backdrop-filter: blur(16px);
-      -webkit-backdrop-filter: blur(16px);
-      border-bottom: 1px solid rgba(59, 130, 246, 0.1);
-      box-shadow: 0 4px 30px rgba(0, 0, 0, 0.3);
-    }
-
-    .nav-link {
-      white-space: nowrap;
-      padding: 6px 12px;
-      border-radius: 8px;
-      font-family: 'DM Sans', sans-serif;
-      font-size: 0.875rem;
-      font-weight: 500;
-      color: #94a3b8;
-      text-decoration: none;
-      transition: all 0.2s ease;
-    }
-    .nav-link:hover {
-      color: #fff;
-      background: rgba(255, 255, 255, 0.05);
-    }
-
-    :host ::ng-deep .active-nav-link {
-      color: #60a5fa !important;
-      background: rgba(59, 130, 246, 0.1) !important;
-    }
-
-    .logo-mark {
-      width: 36px;
-      height: 36px;
-      background: linear-gradient(135deg, rgba(37, 99, 235, 0.2), rgba(6, 182, 212, 0.2));
-      border: 1px solid rgba(59, 130, 246, 0.3);
-      border-radius: 8px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      transition: all 0.2s ease;
-    }
-    .logo-mark:hover {
-      border-color: rgba(59, 130, 246, 0.6);
-      box-shadow: 0 0 15px rgba(59, 130, 246, 0.25);
-    }
-
-    .mobile-menu {
-      animation: fadeDown 0.2s ease forwards;
-    }
-    @keyframes fadeDown {
-      from { opacity: 0; transform: translateY(-8px); }
-      to   { opacity: 1; transform: translateY(0); }
-    }
+    nav { background:var(--base); border-bottom:1px solid var(--rule); }
+    .monogram { font:600 32px/1 'Source Serif 4', Georgia, serif; letter-spacing:-.11em; color:var(--accent); padding-right:5px; }
+    .nav-link { margin:0 13px; padding:9px 0; font-size:15px; color:var(--secondary); border-bottom:1px solid transparent; }
+    .active-nav-link, .nav-link:hover, .active-mobile-link { color:var(--ink); border-color:var(--accent); }
+    @media(max-width:360px) { .btn-primary { padding:9px; } .btn-primary svg { display:none; } }
   `]
 })
 export class NavbarComponent {

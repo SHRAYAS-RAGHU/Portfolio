@@ -1,525 +1,57 @@
-/* ──────────────────────────────────────────────────────────────────────────
-   GLOBAL STYLES — Portfolio
-   All component-specific styles live in their own .scss files.
-   This file handles:
-     1. Tailwind directives
-     2. CSS custom properties (design tokens)
-     3. Base resets and body defaults
-     4. Shared utility classes (scrollbar, selection, glass morphism)
-     5. Global animations
-   ────────────────────────────────────────────────────────────────────────── */
-
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
-/* ─── 1. CSS DESIGN TOKENS ───────────────────────────────────────────────── */
 :root {
-  /* Blue gradient stops used across the UI */
-  --blue-primary:    #3b82f6;
-  --blue-secondary:  #2563eb;
-  --blue-glow:       rgba(59, 130, 246, 0.4);
-  --blue-subtle:     rgba(59, 130, 246, 0.08);
-
-  /* Cyan accent */
-  --cyan-accent:     #22d3ee;
-
-  /* Dark backgrounds (dark mode default) */
-  --bg-base:         #020817;
-  --bg-card:         #0a1628;
-  --bg-elevated:     #0f2040;
-  --bg-border:       rgba(59, 130, 246, 0.15);
-
-  /* Text hierarchy */
-  --text-primary:    #f1f5f9;
-  --text-secondary:  #94a3b8;
-  --text-muted:      #475569;
-
-  /* Spacing rhythm */
-  --section-gap:     clamp(56px, 9vw, 120px);
-
-  /* Navbar height (used for scroll offset calculations) */
-  --navbar-height:   72px;
-
-  /* Transition presets */
-  --transition-fast:   150ms cubic-bezier(0.4, 0, 0.2, 1);
-  --transition-normal: 300ms cubic-bezier(0.4, 0, 0.2, 1);
-  --transition-slow:   500ms cubic-bezier(0.4, 0, 0.2, 1);
+  --base:#141516;
+  --surface:#202123;
+  --ink:#f5f2eb;
+  --secondary:#c4c3be;
+  --muted:#aaa9a5;
+  --rule:#393a3b;
+  --accent-rgb: 221 188 129;
+  --accent:rgb(var(--accent-rgb));
+  --gold:linear-gradient(105deg,#c59a55,#f1dca7);
+  --navbar-height:72px;
 }
-
-/* ─── 2. BASE RESETS ─────────────────────────────────────────────────────── */
-*, *::before, *::after {
-  box-sizing: border-box;
-}
-
-html {
-  /* Offset anchor jumps so navbar doesn't cover the heading */
-  scroll-padding-top: var(--navbar-height);
-}
-
-body {
-  background-color: var(--bg-base);
-  color: var(--text-primary);
-  font-family: 'DM Sans', sans-serif;
-  min-height: 100vh;
-  overflow-x: hidden;
-  overflow-x: clip; /* clip keeps position:sticky working, hidden is the fallback */
-  /* Subtle noise texture overlay for depth — purely decorative */
-  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.03'/%3E%3C/svg%3E");
-}
-
-/* ─── 3. CUSTOM SCROLLBAR ─────────────────────────────────────────────────── */
-/* Makes the scrollbar match the dark/blue theme on webkit browsers */
-::-webkit-scrollbar {
-  width: 6px;
-  height: 6px;
-}
-::-webkit-scrollbar-track {
-  background: var(--bg-base);
-}
-::-webkit-scrollbar-thumb {
-  background: var(--blue-secondary);
-  border-radius: 3px;
-}
-::-webkit-scrollbar-thumb:hover {
-  background: var(--blue-primary);
-}
-
-/* ─── 4. TEXT SELECTION ──────────────────────────────────────────────────── */
-::selection {
-  background: rgba(59, 130, 246, 0.3);
-  color: #fff;
-}
-
-/* ─── 5. TYPOGRAPHY DEFAULTS ─────────────────────────────────────────────── */
-h1, h2, h3, h4, h5, h6 {
-  font-family: 'Syne', sans-serif;
-  font-weight: 700;
-  line-height: 1.1;
-  letter-spacing: -0.02em;
-}
-
-/* Custom components live in Tailwind's components layer so utilities (hidden, sm:flex, p-4 ...) always win */
-@layer components {
-/* ─── 6. GLASS MORPHISM CARD ─────────────────────────────────────────────── */
-/* Reusable glass-card class for floating panel effects */
-.glass-card {
-  background: rgba(10, 22, 40, 0.7);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
-  border: 1px solid rgba(59, 130, 246, 0.15);
-  border-radius: 16px;
-  transition: border-color var(--transition-normal), box-shadow var(--transition-normal);
-
-  &:hover {
-    border-color: rgba(59, 130, 246, 0.35);
-    box-shadow: 0 0 30px rgba(59, 130, 246, 0.12);
-  }
-}
-
-/* ─── 7. GRADIENT TEXT UTILITY ───────────────────────────────────────────── */
-.gradient-text {
-  background: linear-gradient(135deg, #3b82f6, #22d3ee);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  background-clip: text;
-}
-
-.gradient-text-warm {
-  background: linear-gradient(135deg, #60a5fa, #a78bfa);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  background-clip: text;
-}
-
-/* ─── 8. SECTION LAYOUT ──────────────────────────────────────────────────── */
-.section-container {
-  max-width: 1200px;
-  margin: 0 auto;
-  padding: 0 clamp(16px, 4vw, 24px);
-}
-
-.section-padding {
-  padding-top: var(--section-gap);
-  padding-bottom: var(--section-gap);
-}
-
-/* Section label (small caps above heading) */
-.section-label {
-  font-family: 'JetBrains Mono', monospace;
-  font-size: 0.75rem;
-  font-weight: 500;
-  letter-spacing: 0.15em;
-  text-transform: uppercase;
-  color: var(--blue-primary);
-}
-
-/* ─── 9. ANIMATED UNDERLINE LINK ─────────────────────────────────────────── */
-.animated-link {
-  position: relative;
-  &::after {
-    content: '';
-    position: absolute;
-    bottom: -2px;
-    left: 0;
-    width: 0;
-    height: 1px;
-    background: linear-gradient(90deg, var(--blue-primary), var(--cyan-accent));
-    transition: width var(--transition-normal);
-  }
-  &:hover::after {
-    width: 100%;
-  }
-}
-
-/* ─── 10. TAG CHIP ───────────────────────────────────────────────────────── */
-.tag-chip {
-  font-family: 'JetBrains Mono', monospace;
-  font-size: 0.7rem;
-  padding: 3px 10px;
-  border-radius: 20px;
-  background: rgba(59, 130, 246, 0.1);
-  border: 1px solid rgba(59, 130, 246, 0.25);
-  color: #93c5fd;
-  transition: all var(--transition-fast);
-  cursor: pointer;
-  white-space: nowrap;
-  user-select: none;
-
-  &:hover, &.active {
-    background: rgba(59, 130, 246, 0.25);
-    border-color: rgba(59, 130, 246, 0.5);
-    color: #fff;
-    box-shadow: 0 0 10px rgba(59, 130, 246, 0.2);
-  }
-
-  &.active {
-    background: rgba(59, 130, 246, 0.3);
-  }
-}
-
-/* ─── 11. BUTTON STYLES ──────────────────────────────────────────────────── */
-.btn-primary {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  padding: 12px 28px;
-  background: linear-gradient(135deg, #2563eb, #1d4ed8);
-  color: #fff;
-  font-family: 'DM Sans', sans-serif;
-  font-weight: 600;
-  font-size: 0.9rem;
-  border-radius: 10px;
-  border: 1px solid rgba(59, 130, 246, 0.4);
-  cursor: pointer;
-  transition: all var(--transition-normal);
-  text-decoration: none;
-
-  &:hover {
-    transform: translateY(-2px);
-    box-shadow: 0 8px 25px rgba(59, 130, 246, 0.4);
-    background: linear-gradient(135deg, #3b82f6, #2563eb);
-  }
-
-  &:active {
-    transform: translateY(0);
-  }
-}
-
-.btn-ghost {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  padding: 11px 27px;
-  background: transparent;
-  color: #93c5fd;
-  font-family: 'DM Sans', sans-serif;
-  font-weight: 500;
-  font-size: 0.9rem;
-  border-radius: 10px;
-  border: 1px solid rgba(59, 130, 246, 0.3);
-  cursor: pointer;
-  transition: all var(--transition-normal);
-  text-decoration: none;
-
-  &:hover {
-    background: rgba(59, 130, 246, 0.1);
-    border-color: rgba(59, 130, 246, 0.5);
-    color: #fff;
-  }
-}
-
-}
-
-/* ─── 12. GLOWING DOT ────────────────────────────────────────────────────── */
-/* Used in the navbar and open-to-work badge */
-.glow-dot {
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background: #22d3ee;
-  box-shadow: 0 0 6px #22d3ee, 0 0 12px rgba(34, 211, 238, 0.5);
-  animation: pulse 2s ease-in-out infinite;
-}
-
-@keyframes pulse {
-  0%, 100% { transform: scale(1); opacity: 1; }
-  50%        { transform: scale(1.3); opacity: 0.7; }
-}
-
-/* ─── 13. SCROLL-REVEAL BASE STATE ───────────────────────────────────────── */
-/* Elements start invisible; the IntersectionObserver directive adds .revealed */
-.reveal {
-  opacity: 0;
-  transform: translateY(24px);
-  transition: opacity 0.6s ease, transform 0.6s ease;
-
-  &.revealed {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-/* ─── 14. PAGE TRANSITION WRAPPER ─────────────────────────────────────────── */
-/* Applied via router outlet animation in AppComponent */
-.page-enter {
-  animation: fadeUp 0.4s ease forwards;
-}
-
-/* ─── 15. GRID BACKGROUNDS ───────────────────────────────────────────────── */
-/* Subtle dot grid for hero section depth */
-.dot-grid {
-  background-image: radial-gradient(rgba(59, 130, 246, 0.2) 1px, transparent 1px);
-  background-size: 28px 28px;
-}
-
-/* ─── 16. FOCUS STATES (Accessibility) ───────────────────────────────────── */
-:focus-visible {
-  outline: 2px solid var(--blue-primary);
-  outline-offset: 3px;
-  border-radius: 4px;
-}
-
-/* ─── 17. LOADING SHIMMER ────────────────────────────────────────────────── */
-.shimmer {
-  background: linear-gradient(90deg,
-    var(--bg-card) 0%,
-    rgba(59, 130, 246, 0.08) 50%,
-    var(--bg-card) 100%
-  );
-  background-size: 200% 100%;
-  animation: shimmer 1.8s linear infinite;
-}
-
-@keyframes shimmer {
-  0%   { background-position: -200% 0; }
-  100% { background-position:  200% 0; }
-}
-
-/* ─── 18. COMMAND PALETTE BACKDROP ───────────────────────────────────────── */
-.cmd-backdrop {
-  position: fixed;
-  inset: 0;
-  background: rgba(2, 8, 23, 0.85);
-  backdrop-filter: blur(8px);
-  z-index: 9999;
-  display: flex;
-  align-items: flex-start;
-  justify-content: center;
-  padding-top: 15vh;
-  animation: fadeIn 0.15s ease forwards;
-}
-
-@keyframes fadeIn {
-  from { opacity: 0; }
-  to   { opacity: 1; }
-}
-
-@keyframes fadeUp {
-  from { opacity: 0; transform: translateY(20px); }
-  to   { opacity: 1; transform: translateY(0); }
-}
-
-/* ─── 19. RESPONSIVE TYPOGRAPHY SCALE ───────────────────────────────────── */
-@layer base {
-  html { font-size: 16px; }
-
-  @screen sm  { html { font-size: 16px; } }
-  @screen lg  { html { font-size: 17px; } }
-  @screen xl  { html { font-size: 18px; } }
-}
-
-
-/* ══════════════════════════════════════════════════════════════════════════
-   LIGHT THEME
-   Dark is the default (everything above). When <html> has no "dark" class
-   these overrides recolour the app. Selector html:not(.dark) .x has higher
-   specificity than component-scoped styles, so no !important is needed
-   (except where a component uses ::ng-deep with !important).
-   ══════════════════════════════════════════════════════════════════════════ */
-
-/* Smooth cross-fade when toggling (class is added for ~450ms by ThemeService) */
-html.theme-transition,
-html.theme-transition *,
-html.theme-transition *::before,
-html.theme-transition *::after {
-  transition: background-color 0.35s ease, color 0.35s ease, border-color 0.35s ease,
-              box-shadow 0.35s ease !important;
-}
-
 html:not(.dark) {
-  --bg-base:        #f4f7fd;
-  --bg-card:        #ffffff;
-  --bg-elevated:    #eaf1fb;
-  --bg-border:      rgba(37, 99, 235, 0.18);
-  --text-primary:   #0f172a;
-  --text-secondary: #475569;
-  --text-muted:     #64748b;
-  --blue-glow:      rgba(37, 99, 235, 0.25);
+  --base:#faf8f2;
+  --surface:#f2eee4;
+  --ink:#22201c;
+  --secondary:#494740;
+  --muted:#635f57;
+  --rule:#d5d0c5;
+  --accent-rgb: 128 84 26;
+  --gold:linear-gradient(105deg,#75450e,#916025);
 }
-
-html:not(.dark) body {
-  background-color: var(--bg-base);
-  color: var(--text-primary);
+html { scroll-padding-top:88px; }
+body { @apply font-body; background:var(--base); color:var(--ink); line-height:1.6; }
+h1,h2,h3,h4 { @apply font-display; line-height:1.15; font-weight:600; letter-spacing:-.025em; text-wrap:balance; }
+h1 { overflow-wrap:anywhere; }
+.text-white, .hover\:text-white:hover { color:var(--ink); }
+a,button,summary { transition:color .16s,background-color .16s,border-color .16s; cursor:pointer; }
+a:hover,summary:hover { color:var(--accent); }
+:focus-visible { outline:2px solid var(--accent) !important; outline-offset:4px; }
+::selection { background:#e5c68e; color:#141516; }
+.section-container { width: min(1160px, 92%); margin-inline:auto; }
+.section-label { color:var(--accent); font-weight:600; font-size:.92rem; }
+.glass-card { background:var(--surface); border:1px solid var(--rule); border-radius:6px; }
+.btn-primary,.btn-ghost {
+  display:inline-flex; align-items:center; justify-content:center; gap:8px;
+  font-weight:600; padding:10px 18px; border-radius:5px;
 }
+.btn-primary { background:#dfbf86; color:#1c1914; }
+.btn-primary:hover { background:#f1dca7; color:#151410; }
+.btn-ghost { border:1px solid var(--rule); color:var(--ink); }
+.btn-ghost:hover { border-color:var(--accent); color:var(--accent); }
+.tag-chip { font-size:.8rem; color:var(--secondary); }
+span.tag-chip:not(:last-child)::after { content:' /'; color:var(--muted); }
+button.tag-chip { padding:4px 8px; border:1px solid var(--rule); border-radius:4px; }
+button.tag-chip:hover,button.tag-chip.active,button.tag-chip.selected { color:var(--accent); border-color:var(--accent); }
+.cmd-backdrop { position:fixed; inset:0; z-index:100; display:flex; align-items:flex-start; justify-content:center; background:#0009; padding-top:10vh; overflow:auto; }
 
-/* ── Surfaces ── */
-html:not(.dark) .glass-card {
-  background: rgba(255, 255, 255, 0.85);
-  border-color: rgba(37, 99, 235, 0.16);
-  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.06);
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    transition:none !important; animation:none !important; scroll-behavior:auto !important;
+  }
 }
-html:not(.dark) .glass-card:hover {
-  border-color: rgba(37, 99, 235, 0.4);
-  box-shadow: 0 8px 28px rgba(37, 99, 235, 0.12);
-}
-html:not(.dark) .navbar-glass {
-  background: rgba(255, 255, 255, 0.85);
-  border-bottom-color: rgba(37, 99, 235, 0.15);
-  box-shadow: 0 4px 24px rgba(15, 23, 42, 0.08);
-}
-html:not(.dark) .cmd-backdrop { background: rgba(226, 232, 240, 0.8); }
-html:not(.dark) .bg-dark-800\/30 { background-color: rgba(219, 234, 254, 0.45); }
-html:not(.dark) .bg-dark-800     { background-color: #ffffff; }
-html:not(.dark) .photo-placeholder,
-html:not(.dark) .decision-card,
-html:not(.dark) .cta-banner { background: #ffffff; }
-html:not(.dark) .cta-glow { background: radial-gradient(ellipse, rgba(59, 130, 246, 0.18), transparent 70%); }
-html:not(.dark) .hero-gradient {
-  background:
-    radial-gradient(ellipse 80% 50% at 50% -20%, rgba(59, 130, 246, 0.28), transparent),
-    radial-gradient(ellipse 60% 40% at 80% 50%, rgba(6, 182, 212, 0.12), transparent);
-}
-html:not(.dark) .dot-grid { background-image: radial-gradient(rgba(37, 99, 235, 0.25) 1px, transparent 1px); }
-html:not(.dark) .orb { opacity: 0.6; }
-html:not(.dark) .page-header,
-html:not(.dark) .page-header-gradient { opacity: 1; }
-
-/* ── Text ── */
-html:not(.dark) .text-white      { color: #0f172a; }
-html:not(.dark) .text-slate-100,
-html:not(.dark) .text-slate-200  { color: #1e293b; }
-html:not(.dark) .text-slate-300  { color: #334155; }
-html:not(.dark) .text-slate-400  { color: #475569; }
-html:not(.dark) .text-slate-500,
-html:not(.dark) .text-slate-600  { color: #64748b; }
-html:not(.dark) .text-blue-400   { color: #1d4ed8; }
-html:not(.dark) .text-cyan-400   { color: #0e7490; }
-html:not(.dark) .text-purple-400 { color: #6d28d9; }
-html:not(.dark) .text-red-400    { color: #b91c1c; }
-html:not(.dark) .text-amber-400  { color: #b45309; }
-html:not(.dark) .text-green-400  { color: #15803d; }
-html:not(.dark) .hover\:text-white:hover      { color: #0f172a; }
-html:not(.dark) .hover\:text-blue-400:hover   { color: #1d4ed8; }
-html:not(.dark) .hover\:text-blue-300:hover   { color: #2563eb; }
-html:not(.dark) .group:hover .group-hover\:text-blue-400 { color: #1d4ed8; }
-html:not(.dark) .placeholder-slate-500::placeholder,
-html:not(.dark) .placeholder-slate-600::placeholder { color: #94a3b8; }
-html:not(.dark) .gradient-text { background: linear-gradient(135deg, #2563eb, #0891b2); -webkit-background-clip: text; background-clip: text; }
-
-/* ── Borders / translucent whites ── */
-html:not(.dark) .bg-white\/5            { background-color: rgba(15, 23, 42, 0.04); }
-html:not(.dark) .hover\:bg-white\/5:hover { background-color: rgba(15, 23, 42, 0.06); }
-html:not(.dark) .border-white\/10       { border-color: rgba(15, 23, 42, 0.12); }
-html:not(.dark) .border-blue-900\/20,
-html:not(.dark) .border-blue-900\/30    { border-color: rgba(37, 99, 235, 0.18); }
-
-/* ── Badges (dark pills -> light tinted pills) ── */
-html:not(.dark) .bg-blue-900,
-html:not(.dark) .bg-blue-500\/20    { background-color: #dbeafe; }
-html:not(.dark) .bg-cyan-900,
-html:not(.dark) .bg-cyan-500\/20    { background-color: #cffafe; }
-html:not(.dark) .bg-purple-900,
-html:not(.dark) .bg-purple-500\/20  { background-color: #ede9fe; }
-html:not(.dark) .bg-green-900,
-html:not(.dark) .bg-green-500\/20   { background-color: #dcfce7; }
-html:not(.dark) .bg-red-500\/20     { background-color: #fee2e2; }
-html:not(.dark) .bg-amber-500\/20   { background-color: #fef3c7; }
-html:not(.dark) .bg-slate-700,
-html:not(.dark) .bg-slate-800,
-html:not(.dark) .bg-slate-700\/50   { background-color: #e2e8f0; }
-html:not(.dark) .bg-blue-500\/10    { background-color: rgba(37, 99, 235, 0.08); }
-html:not(.dark) .bg-cyan-400\/10    { background-color: rgba(8, 145, 178, 0.1); }
-
-/* ── Components defined in global styles ── */
-html:not(.dark) .tag-chip {
-  background: rgba(37, 99, 235, 0.07);
-  border-color: rgba(37, 99, 235, 0.25);
-  color: #1d4ed8;
-}
-html:not(.dark) .tag-chip:hover,
-html:not(.dark) .tag-chip.active {
-  background: rgba(37, 99, 235, 0.16);
-  border-color: rgba(37, 99, 235, 0.5);
-  color: #1e3a8a;
-}
-html:not(.dark) .btn-ghost { color: #1d4ed8; border-color: rgba(37, 99, 235, 0.35); }
-html:not(.dark) .btn-ghost:hover { background: rgba(37, 99, 235, 0.08); color: #1e3a8a; }
-html:not(.dark) .section-label { color: #2563eb; }
-html:not(.dark) ::-webkit-scrollbar-track { background: #e2e8f0; }
-
-/* ── Component-scoped bits that hard-code dark colours ── */
-html:not(.dark) .nav-link { color: #475569; }
-html:not(.dark) .nav-link:hover { color: #0f172a; background: rgba(15, 23, 42, 0.05); }
-html:not(.dark) .result-item:hover { background: rgba(37, 99, 235, 0.06); }
-html:not(.dark) .result-active { background: rgba(37, 99, 235, 0.1) !important; }
-html:not(.dark) .impact-pill { color: #0e7490; background: rgba(8, 145, 178, 0.08); border-color: rgba(8, 145, 178, 0.3); }
-html:not(.dark) .mode-active   { background: rgba(37, 99, 235, 0.14); color: #1d4ed8; }
-html:not(.dark) .mode-inactive { color: #64748b; }
-html:not(.dark) .design-index  { color: #1d4ed8; background: rgba(37, 99, 235, 0.08); }
-html:not(.dark) .context-label { color: #0e7490; background: rgba(8, 145, 178, 0.1); }
-html:not(.dark) .narrative-label.problem  { color: #b91c1c; }
-html:not(.dark) .narrative-label.approach { color: #1d4ed8; }
-html:not(.dark) .narrative-label.outcome  { color: #0e7490; }
-html:not(.dark) .scroll-hint { color: #64748b; }
-html:not(.dark) .search-input { background: #ffffff; color: #0f172a; border-color: rgba(37, 99, 235, 0.25); }
-html:not(.dark) .glow-dot { background: #0891b2; box-shadow: 0 0 6px #0891b2; }
-
-/* Active nav link in light mode (the navbar component forces its dark colours with !important) */
-html:not(.dark) .active-nav-link {
-  color: #1d4ed8 !important;
-  background: rgba(37, 99, 235, 0.1) !important;
-}
-
-
-/* ══════════════════════════════════════════════════════════════════════════
-   MOBILE / RESPONSIVE POLISH
-   ══════════════════════════════════════════════════════════════════════════ */
-html, body { max-width: 100%; }
-img, svg, video { max-width: 100%; }
-h1, h2, h3 { overflow-wrap: anywhere; }
-
-@media (max-width: 640px) {
-  .cmd-backdrop { padding-top: 8vh; }
-  .section-label { font-size: 0.68rem; letter-spacing: 0.12em; }
-  .btn-primary, .btn-ghost { padding-left: 18px; padding-right: 18px; }
-}
-
-/* Opaque nav while the mobile menu is open (it used to be see-through over the hero text) */
-.navbar-open {
-  background: rgba(2, 8, 23, 0.98) !important;
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
-  border-bottom: 1px solid rgba(59, 130, 246, 0.15);
-}
-html:not(.dark) .navbar-open { background: rgba(255, 255, 255, 0.98) !important; }
