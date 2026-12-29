@@ -10,7 +10,7 @@ p.availability,figcaption,small { font-size:14px; color:var(--muted); }
 .availability::before { content:''; display:inline-block; width:7px; height:7px; border-radius:50%; margin:0 10px 2px 0; background:#86b99a; }
 figure { position:relative; margin:0 14px 14px 0; }
 figure::before { content:''; position:absolute; inset:16px -14px -14px 16px; border:1px solid var(--accent); }
-img { position:relative; width:100%; aspect-ratio:1/1.04; object-fit:cover; object-position:center 30%; filter:grayscale(1); }
+img { position:relative; width:100%; aspect-ratio:1/1.04; object-fit:cover; object-position:center 30%; }
 figcaption { position:absolute; bottom:0; right:0; background:var(--base); padding:6px 14px; }
 .actions,.controls { display:flex; align-items:center; gap:14px 24px; flex-wrap:wrap; }
 .actions { margin-top:26px; font-weight:600; }
